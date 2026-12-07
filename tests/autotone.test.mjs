@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { autoTone, autoContrast, autoColor, equalize } from '../src/editor/algo/autoTone.ts';
+let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok -', name); };
+const img = (f, w = 64) => { const d = new Uint8ClampedArray(w * 4); for (let i = 0; i < w; i++) { const v = f(i); d[i * 4] = v[0]; d[i * 4 + 1] = v[1]; d[i * 4 + 2] = v[2]; d[i * 4 + 3] = 255; } return d; };
+const range = (d, c) => { let lo = 255, hi = 0; for (let i = c; i < d.length; i += 4) { lo = Math.min(lo, d[i]); hi = Math.max(hi, d[i]); } return [lo, hi]; };
+t('auto tone stretches a flat low-contrast image to the full range per channel', () => { const d = img(i => [80 + i / 2, 90 + i / 2, 100 + i / 2]); autoTone(d); for (let c = 0; c < 3; c++) { const [lo, hi] = range(d, c); assert.ok(lo <= 8 && hi >= 247, `${c}: ${lo}-${hi}`); } });
+t('auto contrast applies one identical stretch to every channel', () => { const d = img(i => [60 + i, 40 + i, 20 + i]); const b = d.slice(); autoContrast(d); const k = i => (d[i * 4] - d[i * 4 + 2]) / (b[i * 4] - b[i * 4 + 2]); assert.ok(Math.abs(k(30) - k(40)) < 0.05, `${k(30)} ${k(40)}`); assert.ok(k(30) > 1.5); assert.ok(d[63 * 4] >= 250); });
+t('equalize spreads a dark image across the range', () => { const d = img(i => [i / 4, i / 4, i / 4]); equalize(d); assert.ok(range(d, 1)[1] > 230); });
+t('transparent pixels are ignored and flat images do not break', () => { const d = new Uint8ClampedArray(16); autoTone(d); autoContrast(d); equalize(d); autoColor(d); assert.ok(d.every(v => v === 0)); const f = img(() => [100, 100, 100]); autoContrast(f); assert.ok(f.every(v => Number.isFinite(v))); });
+t('auto color pulls a colour cast toward neutral', () => { const d = img(i => [100 + i, 80 + i, 60 + i]); const before = Math.abs(range(d, 0)[1] - range(d, 2)[1]); autoColor(d); const mean = c => { let s = 0; for (let i = c; i < d.length; i += 4) s += d[i]; return s / 64; }; assert.ok(Math.abs(mean(0) - mean(2)) < 20, `${mean(0)} ${mean(2)} ${before}`); });
+console.log(`${n} tests passed`);

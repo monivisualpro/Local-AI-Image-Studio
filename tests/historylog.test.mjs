@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { historyLogText } from '../src/editor/historyLog.ts';
+let n = 0; const t = (name, f) => { f(); n++; console.log('ok -', name); };
+const when = new Date('2026-12-04T10:20:30Z');
+t('header names the document, time and step count', () => { const s = historyLogText('Poster', [{ index: 0, label: 'Open', current: false }, { index: 1, label: 'Blur', current: true }], when); assert.match(s, /History log for Poster/); assert.match(s, /Saved 2026-12-04 10:20:30 UTC/); assert.match(s, /Undo history: 2 steps/); });
+t('steps are numbered from 1 and the current one is marked', () => { const s = historyLogText('P', [{ index: 0, label: 'A', current: false }, { index: 1, label: 'B', current: true }], when).split('\r\n'); assert.equal(s[4], '  1. A'); assert.equal(s[5], '  2. B   <- current state'); });
+t('line breaks inside a label cannot forge extra log lines', () => { const s = historyLogText('P', [{ index: 0, label: 'Fake\r\n  9. Deleted everything', current: false }], when); assert.equal(s.split('\r\n').filter(l => /^ +\d+\./.test(l)).length, 1); });
+t('empty history and empty names are handled', () => { const s = historyLogText('  ', [], when); assert.match(s, /Untitled/); assert.match(s, /Undo history: 0 steps/); });
+t('singular wording for one step', () => assert.match(historyLogText('P', [{ index: 0, label: 'x', current: true }], when), /Undo history: 1 step \(/));
+console.log(n + ' tests passed');

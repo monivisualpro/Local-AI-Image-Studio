@@ -1,0 +1,7 @@
+Bundled fonts (via the Fontsource project, https://fontsource.org) - all licensed under the SIL Open Font License 1.1
+(https://openfontlicense.org). They may be used, embedded and redistributed in commercial and personal designs.
+
+Anton, Bebas Neue, Montserrat, Poppins, Oswald, Playfair Display, Cairo, Noto Naskh Arabic,
+Noto Nastaliq Urdu, Noto Sans Devanagari.
+Chinese / Japanese / Korean use the fonts already installed on your computer (Microsoft YaHei, PingFang, Noto CJK ...),
+and you can add any .ttf/.otf/.woff2 font (for example Jameel Noori Nastaleeq) from the Design page.

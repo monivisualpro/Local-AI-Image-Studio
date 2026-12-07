@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { skew, distort, perspective, warp, quadTransform } from '../src/editor/transformOps.ts';
+let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok -', name); };
+const solid = (w, h, c = [200, 50, 50]) => { const d = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < w * h; i++) { d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; } return { data: d, width: w, height: h }; };
+const A = (p, x, y) => p.img.data[(y * p.img.width + x) * 4 + 3];
+t('identity distort returns the same picture', () => { const s = solid(20, 10), p = distort(s, []); assert.equal(p.img.width, 20); assert.equal(p.img.height, 10); assert.equal(A(p, 10, 5), 255); assert.deepEqual([...p.img.data.slice(0, 3)], [200, 50, 50]); });
+t('horizontal skew widens the bounds and leaves transparent corners', () => { const p = skew(solid(40, 40), 30, 0); assert.ok(p.img.width > 40 + 20); assert.equal(p.img.height, 40); assert.equal(A(p, p.img.width - 1, 0), 0); assert.equal(A(p, 0, p.img.height - 1), 0); assert.ok(p.ox < 0); });
+t('skew keeps the centre pixel opaque', () => { const p = skew(solid(40, 40), 25, 10); assert.equal(A(p, p.img.width >> 1, p.img.height >> 1), 255); });
+t('perspective narrows the top edge', () => { const p = perspective(solid(60, 60), 50, 0); assert.equal(p.img.width, 60); assert.equal(A(p, 2, 1), 0); assert.ok(A(p, 30, 3) > 240); assert.ok(A(p, 2, 56) > 240); });
+t('distort moves a corner', () => { const p = distort(solid(40, 40), [0, 0, 0, 0, -20, 0, 0, 0]); assert.equal(A(p, 39, 38), 0); assert.ok(A(p, 3, 36) > 240); });
+t('arc warp grows the height and bends the middle upward', () => { const p = warp(solid(60, 30), 1, 100); assert.ok(p.img.height > 30); assert.ok(p.oy < 0); const col = x => { let top = -1; for (let y = 0; y < p.img.height; y++) if (A(p, x, y) > 128) { top = y; break; } return top; }; assert.ok(col(30) < col(2)); });
+t('bulge warp widens the middle rows', () => { const p = warp(solid(40, 40), 2, 100); assert.ok(p.img.width > 40); assert.ok(p.ox < 0); });
+t('flag warp displaces opposite sides in opposite directions', () => { const p = warp(solid(80, 20), 3, 100); const top = x => { for (let y = 0; y < p.img.height; y++) if (A(p, x, y) > 128) return y; return -1; }; assert.ok(top(20) !== top(60)); });
+t('a collapsed quad is rejected with a clear message', () => { assert.throws(() => quadTransform(solid(10, 10), [{ x: 0, y: 0 }, { x: 5, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 0 }]), /Pick|collapses|line/); });
+t('absurd sizes are refused', () => { assert.throws(() => distort(solid(100, 100), [0, 0, 100000, 0, 0, 0, 0, 0]), /too large/); });
+console.log(n, 'tests passed');

@@ -1,0 +1,1092 @@
+{
+  "version": 1,
+  "samplers": [
+    "euler",
+    "euler_a",
+    "heun",
+    "dpm2",
+    "dpm++2s_a",
+    "dpm++2m",
+    "dpm++2mv2",
+    "ipndm",
+    "lcm",
+    "res_multistep",
+    "er_sde"
+  ],
+  "models": [
+    {
+      "id": "flux2-klein-4b",
+      "name": "FLUX.2 [klein] 4B",
+      "tagline": "Fast, sharp, and edits images too. The best all-round pick for most PCs.",
+      "vendor": "Black Forest Labs",
+      "family": "flux2",
+      "tasks": [
+        "txt2img",
+        "img2img",
+        "edit"
+      ],
+      "license": {
+        "name": "Apache-2.0",
+        "commercial": true,
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "source": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B",
+        "summary": "Free for personal AND commercial use (selling images, client work, products, ads). You own what you generate. No royalties.",
+        "conditions": [
+          "Keep the Apache-2.0 licence text and copyright notice if you redistribute the model files.",
+          "The model comes without warranty. You are responsible for what you create.",
+          "Model by Black Forest Labs."
+        ]
+      },
+      "badges": [
+        "Recommended",
+        "Fast",
+        "Editing",
+        "Commercial OK"
+      ],
+      "hardware": {
+        "minVramGB": 6,
+        "recVramGB": 10,
+        "minRamGB": 12
+      },
+      "defaults": {
+        "steps": 4,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "width": 1024,
+        "height": 1024,
+        "strength": 0.7,
+        "negativePrompt": false
+      },
+      "flags": [
+        "--diffusion-fa"
+      ],
+      "components": {
+        "diffusion": {
+          "kind": "diffusion",
+          "label": "Diffusion model (GGUF)",
+          "repo": "leejet/FLUX.2-klein-4B-GGUF",
+          "default": "Q8_0",
+          "quants": [
+            {
+              "id": "Q8_0",
+              "match": "[-_.]Q8_0\\.gguf$",
+              "gb": 4.3,
+              "note": "Best quality"
+            },
+            {
+              "id": "Q4_0",
+              "match": "[-_.]Q4_0\\.gguf$",
+              "gb": 2.46,
+              "note": "Smallest, for 4-6 GB GPUs"
+            }
+          ]
+        },
+        "vae": {
+          "kind": "vae",
+          "label": "VAE",
+          "repo": "Comfy-Org/vae-text-encorder-for-flux-klein-4b",
+          "file": "split_files/vae/flux2-vae.safetensors",
+          "gb": 0.34
+        },
+        "llm": {
+          "kind": "llm",
+          "label": "Text encoder (Qwen3-4B)",
+          "repo": "unsloth/Qwen3-4B-GGUF",
+          "default": "Q4_K_M",
+          "quants": [
+            {
+              "id": "Q4_K_M",
+              "match": "^Qwen3-4B-Q4_K_M\\.gguf$",
+              "gb": 2.5
+            }
+          ]
+        }
+      },
+      "usage": "Fast general model (4 steps). Good first choice: photos, illustration, posters, and Image to Image editing by instruction (several reference images; the app allows up to 10, more than 4 needs a lot of memory). Use ~1024 px; 4 steps, guidance 1.",
+      "maxRefs": 10
+    },
+    {
+      "id": "flux2-klein-base-4b",
+      "name": "FLUX.2 [klein] 4B Base",
+      "tagline": "Undistilled klein: more varied results, better for LoRAs. Needs ~20 steps.",
+      "vendor": "Black Forest Labs",
+      "family": "flux2",
+      "tasks": [
+        "txt2img",
+        "img2img",
+        "edit"
+      ],
+      "license": {
+        "name": "Apache-2.0",
+        "commercial": true,
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "source": "https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B",
+        "summary": "Free for personal AND commercial use (selling images, client work, products, ads). You own what you generate. No royalties.",
+        "conditions": [
+          "Keep the Apache-2.0 licence text and copyright notice if you redistribute the model files.",
+          "The model comes without warranty. You are responsible for what you create.",
+          "Model by Black Forest Labs."
+        ]
+      },
+      "badges": [
+        "Editing",
+        "LoRA friendly",
+        "Commercial OK"
+      ],
+      "hardware": {
+        "minVramGB": 6,
+        "recVramGB": 10,
+        "minRamGB": 12
+      },
+      "defaults": {
+        "steps": 20,
+        "cfg": 4.0,
+        "sampler": "euler",
+        "width": 1024,
+        "height": 1024,
+        "strength": 0.7,
+        "negativePrompt": true
+      },
+      "flags": [
+        "--diffusion-fa"
+      ],
+      "components": {
+        "diffusion": {
+          "kind": "diffusion",
+          "label": "Diffusion model (GGUF)",
+          "repo": "leejet/FLUX.2-klein-base-4B-GGUF",
+          "default": "Q8_0",
+          "quants": [
+            {
+              "id": "Q8_0",
+              "match": "[-_.]Q8_0\\.gguf$",
+              "gb": 4.3,
+              "note": "Best quality"
+            },
+            {
+              "id": "Q4_0",
+              "match": "[-_.]Q4_0\\.gguf$",
+              "gb": 2.46,
+              "note": "Smallest"
+            }
+          ]
+        },
+        "vae": {
+          "kind": "vae",
+          "label": "VAE",
+          "repo": "Comfy-Org/vae-text-encorder-for-flux-klein-4b",
+          "file": "split_files/vae/flux2-vae.safetensors",
+          "gb": 0.34
+        },
+        "llm": {
+          "kind": "llm",
+          "label": "Text encoder (Qwen3-4B)",
+          "repo": "unsloth/Qwen3-4B-GGUF",
+          "default": "Q4_K_M",
+          "quants": [
+            {
+              "id": "Q4_K_M",
+              "match": "^Qwen3-4B-Q4_K_M\\.gguf$",
+              "gb": 2.5
+            }
+          ]
+        }
+      },
+      "usage": "The un-distilled base: more variety and best for LoRA training. Slower (20 steps, guidance 4) than klein 4B. Use when you want more diverse results.",
+      "maxRefs": 10
+    },
+    {
+      "id": "qwen-image-edit-2511",
+      "name": "Qwen-Image Edit 2511",
+      "tagline": "Strong instruction editing: swap characters, change text, combine 2-3 pictures. Big download.",
+      "vendor": "Alibaba Qwen",
+      "family": "qwen-image-edit",
+      "tasks": [
+        "txt2img",
+        "edit"
+      ],
+      "maxRefs": 3,
+      "license": {
+        "name": "Apache-2.0",
+        "commercial": true,
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "source": "https://huggingface.co/Qwen/Qwen-Image-Edit-2511",
+        "summary": "Free for personal AND commercial use (selling images, client work, products, ads). You own what you generate. No royalties.",
+        "conditions": [
+          "Keep the Apache-2.0 licence text and copyright notice if you redistribute the model files.",
+          "The model comes without warranty. You are responsible for what you create.",
+          "Model by the Qwen team (Alibaba). Quantised files by Unsloth. Text/vision encoder: Qwen2.5-VL-7B-Instruct (Apache-2.0). VAE as packaged by Comfy-Org."
+        ]
+      },
+      "badges": [
+        "Editing",
+        "Large",
+        "Commercial OK"
+      ],
+      "hardware": {
+        "minVramGB": 10,
+        "recVramGB": 16,
+        "minRamGB": 32
+      },
+      "defaults": {
+        "steps": 20,
+        "cfg": 2.5,
+        "sampler": "euler",
+        "width": 1024,
+        "height": 1024,
+        "strength": 0.7,
+        "negativePrompt": false
+      },
+      "flags": [
+        "--diffusion-fa",
+        "--flow-shift",
+        "3"
+      ],
+      "components": {
+        "diffusion": {
+          "kind": "diffusion",
+          "label": "Diffusion model (GGUF)",
+          "repo": "unsloth/Qwen-Image-Edit-2511-GGUF",
+          "default": "Q4_K_M",
+          "quants": [
+            {
+              "id": "Q3_K_M",
+              "match": "^qwen-image-edit-2511-Q3_K_M\\.gguf$",
+              "gb": 9.92,
+              "note": "Smallest, lower quality"
+            },
+            {
+              "id": "Q4_K_M",
+              "match": "^qwen-image-edit-2511-Q4_K_M\\.gguf$",
+              "gb": 12.8,
+              "note": "Balanced"
+            },
+            {
+              "id": "Q8_0",
+              "match": "^qwen-image-edit-2511-Q8_0\\.gguf$",
+              "gb": 22.4,
+              "note": "Best quality, needs 24 GB+ memory"
+            }
+          ]
+        },
+        "vae": {
+          "kind": "vae",
+          "label": "VAE",
+          "repo": "Comfy-Org/Qwen-Image_ComfyUI",
+          "file": "split_files/vae/qwen_image_vae.safetensors",
+          "gb": 0.25
+        },
+        "llm": {
+          "kind": "llm",
+          "label": "Text encoder (Qwen2.5-VL 7B)",
+          "repo": "unsloth/Qwen2.5-VL-7B-Instruct-GGUF",
+          "default": "Q4_K_XL",
+          "quants": [
+            {
+              "id": "Q4_K_XL",
+              "match": "^Qwen2\\.5-VL-7B-Instruct-UD-Q4_K_XL\\.gguf$",
+              "gb": 5.1
+            }
+          ]
+        },
+        "llm_vision": {
+          "kind": "llm_vision",
+          "label": "Vision encoder (lets the model see your pictures)",
+          "repo": "unsloth/Qwen2.5-VL-7B-Instruct-GGUF",
+          "default": "F16",
+          "quants": [
+            {
+              "id": "F16",
+              "match": "^mmproj-F16\\.gguf$",
+              "gb": 1.4
+            }
+          ]
+        }
+      },
+      "usage": "Edit by instruction: \"Replace the person in image 1 with the person from image 2\". Works best with 1 to 3 pictures. About 20 steps, guidance 2.5. Slow: expect minutes per picture, and a download of roughly 19 GB."
+    },
+    {
+      "id": "zimage-turbo",
+      "name": "Z-Image Turbo",
+      "tagline": "6B model, great photorealism and bilingual text in just 8 steps.",
+      "vendor": "Alibaba Tongyi",
+      "family": "zimage",
+      "tasks": [
+        "txt2img",
+        "img2img"
+      ],
+      "license": {
+        "name": "Apache-2.0",
+        "commercial": true,
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "source": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
+        "summary": "Free for personal AND commercial use (selling images, client work, products, ads). You own what you generate. No royalties.",
+        "conditions": [
+          "Keep the Apache-2.0 licence text and copyright notice if you redistribute the model files.",
+          "The model comes without warranty. You are responsible for what you create.",
+          "Model by Tongyi-MAI (Alibaba)."
+        ]
+      },
+      "badges": [
+        "Fast",
+        "Photoreal",
+        "Commercial OK"
+      ],
+      "hardware": {
+        "minVramGB": 6,
+        "recVramGB": 10,
+        "minRamGB": 12
+      },
+      "defaults": {
+        "steps": 8,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "width": 1024,
+        "height": 1024,
+        "strength": 0.7,
+        "negativePrompt": false
+      },
+      "flags": [
+        "--diffusion-fa"
+      ],
+      "components": {
+        "diffusion": {
+          "kind": "diffusion",
+          "label": "Diffusion model (GGUF)",
+          "repo": "leejet/Z-Image-Turbo-GGUF",
+          "default": "Q8_0",
+          "quants": [
+            {
+              "id": "Q8_0",
+              "match": "[-_.]Q8_0\\.gguf$",
+              "gb": 6.7,
+              "note": "Best quality"
+            },
+            {
+              "id": "Q6_K",
+              "match": "[-_.]Q6_K\\.gguf$",
+              "gb": 5.2
+            },
+            {
+              "id": "Q5_K",
+              "match": "[-_.]Q5_K(_M|_S)?\\.gguf$",
+              "gb": 4.6
+            },
+            {
+              "id": "Q4_K",
+              "match": "[-_.]Q4_K(_M|_S)?\\.gguf$",
+              "gb": 4.1
+            },
+            {
+              "id": "Q4_0",
+              "match": "[-_.]Q4_0\\.gguf$",
+              "gb": 3.9
+            },
+            {
+              "id": "Q3_K",
+              "match": "[-_.]Q3_K(_M|_S)?\\.gguf$",
+              "gb": 3.3,
+              "note": "Smallest"
+            }
+          ]
+        },
+        "vae": {
+          "kind": "vae",
+          "label": "VAE (FLUX.1 autoencoder)",
+          "repo": "Comfy-Org/z_image_turbo",
+          "file": "split_files/vae/ae.safetensors",
+          "gb": 0.34
+        },
+        "llm": {
+          "kind": "llm",
+          "label": "Text encoder (Qwen3-4B Instruct)",
+          "repo": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+          "default": "Q4_K_M",
+          "quants": [
+            {
+              "id": "Q4_K_M",
+              "match": "^Qwen3-4B-Instruct-2507-Q4_K_M\\.gguf$",
+              "gb": 2.5
+            }
+          ]
+        }
+      },
+      "usage": "Photorealistic people and scenes with good English/Chinese text. 8 steps, guidance 1. Short text (a few words) works best on posters."
+    },
+    {
+      "id": "zimage-base",
+      "name": "Z-Image (Base)",
+      "tagline": "Undistilled Z-Image: more diversity and negative-prompt control, slower.",
+      "vendor": "Alibaba Tongyi",
+      "family": "zimage",
+      "tasks": [
+        "txt2img",
+        "img2img"
+      ],
+      "license": {
+        "name": "Apache-2.0",
+        "commercial": true,
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "source": "https://huggingface.co/Tongyi-MAI/Z-Image",
+        "summary": "Free for personal AND commercial use (selling images, client work, products, ads). You own what you generate. No royalties.",
+        "conditions": [
+          "Keep the Apache-2.0 licence text and copyright notice if you redistribute the model files.",
+          "The model comes without warranty. You are responsible for what you create.",
+          "Model by Tongyi-MAI (Alibaba)."
+        ]
+      },
+      "badges": [
+        "Diverse",
+        "Commercial OK"
+      ],
+      "hardware": {
+        "minVramGB": 6,
+        "recVramGB": 12,
+        "minRamGB": 12
+      },
+      "defaults": {
+        "steps": 28,
+        "cfg": 5.0,
+        "sampler": "euler",
+        "width": 1024,
+        "height": 1024,
+        "strength": 0.7,
+        "negativePrompt": true
+      },
+      "flags": [
+        "--diffusion-fa"
+      ],
+      "components": {
+        "diffusion": {
+          "kind": "diffusion",
+          "label": "Diffusion model (GGUF)",
+          "repo": "unsloth/Z-Image-GGUF",
+          "default": "Q8_0",
+          "quants": [
+            {
+              "id": "Q8_0",
+              "match": "[-_.]Q8_0\\.gguf$",
+              "gb": 6.7,
+              "note": "Best quality"
+            },
+            {
+              "id": "Q4_K_M",
+              "match": "[-_.]Q4_K_M\\.gguf$",
+              "gb": 4.1
+            },
+            {
+              "id": "Q4_0",
+              "match": "[-_.]Q4_0\\.gguf$",
+              "gb": 3.9
+            }
+          ]
+        },
+        "vae": {
+          "kind": "vae",
+          "label": "VAE (FLUX.1 autoencoder)",
+          "repo": "Comfy-Org/z_image_turbo",
+          "file": "split_files/vae/ae.safetensors",
+          "gb": 0.34
+        },
+        "llm": {
+          "kind": "llm",
+          "label": "Text encoder (Qwen3-4B Instruct)",
+          "repo": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+          "default": "Q4_K_M",
+          "quants": [
+            {
+              "id": "Q4_K_M",
+              "match": "^Qwen3-4B-Instruct-2507-Q4_K_M\\.gguf$",
+              "gb": 2.5
+            }
+          ]
+        }
+      },
+      "usage": "Base model: more diverse results and supports negative prompts. Slower than Turbo (28 steps, guidance 5)."
+    },
+    {
+      "id": "sdxl-base",
+      "name": "Stable Diffusion XL 1.0",
+      "tagline": "The classic. Runs on 6 GB, great for image-to-image variations and a huge LoRA ecosystem.",
+      "vendor": "Stability AI",
+      "family": "sdxl",
+      "tasks": [
+        "txt2img",
+        "img2img"
+      ],
+      "license": {
+        "name": "CreativeML OpenRAIL++-M",
+        "commercial": true,
+        "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md",
+        "source": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0",
+        "summary": "Commercial use is allowed. You may use, modify and sell the images you generate.",
+        "conditions": [
+          "You must not use it for the prohibited uses listed in the licence (for example illegal content, harassment, harming minors, deceiving people with fake content about real people, medical advice).",
+          "If you redistribute the model, you must pass on the same use restrictions.",
+          "You are responsible for the images you generate."
+        ]
+      },
+      "badges": [
+        "Low VRAM",
+        "Image-to-image",
+        "Commercial OK"
+      ],
+      "hardware": {
+        "minVramGB": 4,
+        "recVramGB": 8,
+        "minRamGB": 12
+      },
+      "defaults": {
+        "steps": 28,
+        "cfg": 7.0,
+        "sampler": "euler_a",
+        "width": 1024,
+        "height": 1024,
+        "strength": 0.6,
+        "negativePrompt": true
+      },
+      "flags": [
+        "--diffusion-fa",
+        "--vae-tiling"
+      ],
+      "components": {
+        "model": {
+          "kind": "model",
+          "label": "SDXL checkpoint",
+          "repo": "stabilityai/stable-diffusion-xl-base-1.0",
+          "file": "sd_xl_base_1.0.safetensors",
+          "gb": 6.94
+        },
+        "vae": {
+          "kind": "vae",
+          "label": "VAE (fp16 fix)",
+          "repo": "madebyollin/sdxl-vae-fp16-fix",
+          "file": "sdxl_vae.safetensors",
+          "gb": 0.34
+        }
+      },
+      "usage": "Low-VRAM choice (4-6 GB). Great with LoRAs and Image to Image. Use 1024 px, 28 steps, guidance 7, negative prompt supported."
+    },
+    {
+      "id": "flux1-schnell",
+      "name": "FLUX.1 [schnell]",
+      "tagline": "The original fast FLUX. Large LoRA ecosystem, works on 6-8 GB GPUs.",
+      "vendor": "Black Forest Labs",
+      "family": "flux1",
+      "tasks": [
+        "txt2img",
+        "img2img"
+      ],
+      "license": {
+        "name": "Apache-2.0",
+        "commercial": true,
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "source": "https://huggingface.co/black-forest-labs/FLUX.1-schnell",
+        "summary": "Free for personal AND commercial use (selling images, client work, products, ads). You own what you generate. No royalties.",
+        "conditions": [
+          "Keep the Apache-2.0 licence text and copyright notice if you redistribute the model files.",
+          "The model comes without warranty. You are responsible for what you create.",
+          "Model by Black Forest Labs."
+        ]
+      },
+      "badges": [
+        "Fast",
+        "Commercial OK"
+      ],
+      "hardware": {
+        "minVramGB": 6,
+        "recVramGB": 10,
+        "minRamGB": 16
+      },
+      "defaults": {
+        "steps": 4,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "width": 1024,
+        "height": 1024,
+        "strength": 0.7,
+        "negativePrompt": false
+      },
+      "flags": [
+        "--diffusion-fa"
+      ],
+      "components": {
+        "diffusion": {
+          "kind": "diffusion",
+          "label": "Diffusion model (GGUF)",
+          "repo": "city96/FLUX.1-schnell-gguf",
+          "default": "Q8_0",
+          "quants": [
+            {
+              "id": "Q8_0",
+              "match": "^flux1-schnell-Q8_0\\.gguf$",
+              "gb": 12.7,
+              "note": "Best quality"
+            },
+            {
+              "id": "Q5_K_S",
+              "match": "^flux1-schnell-Q5_K_S\\.gguf$",
+              "gb": 8.3
+            },
+            {
+              "id": "Q4_K_S",
+              "match": "^flux1-schnell-Q4_K_S\\.gguf$",
+              "gb": 6.8,
+              "note": "Smallest"
+            }
+          ]
+        },
+        "vae": {
+          "kind": "vae",
+          "label": "VAE",
+          "repo": "Comfy-Org/z_image_turbo",
+          "file": "split_files/vae/ae.safetensors",
+          "gb": 0.34
+        },
+        "clip_l": {
+          "kind": "clip_l",
+          "label": "CLIP-L",
+          "repo": "comfyanonymous/flux_text_encoders",
+          "file": "clip_l.safetensors",
+          "gb": 0.25
+        },
+        "t5xxl": {
+          "kind": "t5xxl",
+          "label": "T5-XXL text encoder",
+          "repo": "comfyanonymous/flux_text_encoders",
+          "default": "fp8",
+          "quants": [
+            {
+              "id": "fp8",
+              "match": "^t5xxl_fp8_e4m3fn\\.safetensors$",
+              "gb": 4.9
+            },
+            {
+              "id": "fp16",
+              "match": "^t5xxl_fp16\\.safetensors$",
+              "gb": 9.8,
+              "note": "Higher precision"
+            }
+          ]
+        }
+      },
+      "usage": "Classic fast FLUX (4 steps). Large LoRA ecosystem; works on 6-8 GB GPUs with the smaller quantisations."
+    },
+    {
+      "id": "ovis-image-7b",
+      "name": "Ovis-Image 7B",
+      "tagline": "Built for posters, banners and logos: the most accurate text-in-image of the open models here. Apache-2.0.",
+      "vendor": "AIDC-AI (Alibaba)",
+      "family": "ovis-image",
+      "tasks": [
+        "txt2img",
+        "img2img"
+      ],
+      "license": {
+        "name": "Apache-2.0",
+        "commercial": true,
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "source": "https://huggingface.co/AIDC-AI/Ovis-Image-7B",
+        "summary": "Free for personal AND commercial use (selling images, client work, products, ads). You own what you generate. No royalties.",
+        "conditions": [
+          "Keep the Apache-2.0 licence text and copyright notice if you redistribute the model files.",
+          "The model comes without warranty. You are responsible for what you create.",
+          "Model by AIDC-AI (Alibaba)."
+        ]
+      },
+      "badges": [
+        "Text in images",
+        "Posters",
+        "Image-to-image",
+        "New",
+        "Commercial OK"
+      ],
+      "hardware": {
+        "minVramGB": 8,
+        "recVramGB": 12,
+        "minRamGB": 16
+      },
+      "defaults": {
+        "steps": 50,
+        "cfg": 5.0,
+        "sampler": "euler",
+        "width": 1024,
+        "height": 1024,
+        "strength": 0.7,
+        "negativePrompt": true
+      },
+      "flags": [
+        "--diffusion-fa"
+      ],
+      "components": {
+        "diffusion": {
+          "kind": "diffusion",
+          "label": "Diffusion model (GGUF)",
+          "repo": "leejet/Ovis-Image-7B-GGUF",
+          "default": "Q8_0",
+          "quants": [
+            {
+              "id": "Q8_0",
+              "match": "^ovis_image-Q8_0\\.gguf$",
+              "gb": 7.33,
+              "note": "Best quality"
+            },
+            {
+              "id": "Q4_0",
+              "match": "^ovis_image-Q4_0\\.gguf$",
+              "gb": 3.91,
+              "note": "Smallest"
+            }
+          ]
+        },
+        "vae": {
+          "kind": "vae",
+          "label": "VAE (FLUX.1 autoencoder)",
+          "repo": "Comfy-Org/z_image_turbo",
+          "file": "split_files/vae/ae.safetensors",
+          "gb": 0.34
+        },
+        "llm": {
+          "kind": "llm",
+          "label": "Text encoder (Ovis 2.5)",
+          "repo": "Comfy-Org/Ovis-Image",
+          "file": "split_files/text_encoders/ovis_2.5.safetensors",
+          "gb": 4.79
+        }
+      },
+      "usage": "Best choice for posters, banners and logos with words inside the picture. Put the exact text in quotes in your prompt. 50 steps, guidance 5, negative prompt supported.",
+      "presets": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "steps": 50,
+          "cfg": 5.0,
+          "sampler": "euler",
+          "hires": null,
+          "note": "The model's recommended settings, one pass."
+        },
+        {
+          "id": "realistic",
+          "label": "Realistic detail",
+          "steps": 50,
+          "cfg": 5.0,
+          "sampler": "euler",
+          "hires": {
+            "scale": 1.5,
+            "denoise": 0.3,
+            "steps": 20,
+            "upscaler": "Lanczos"
+          },
+          "note": "Draws the picture, enlarges it 1.5x and redraws it lightly so skin, fabric and light get finer detail. Slower; needs more memory."
+        },
+        {
+          "id": "poster-text",
+          "label": "Poster (keep lettering)",
+          "steps": 50,
+          "cfg": 5.0,
+          "sampler": "euler",
+          "hires": {
+            "scale": 1.5,
+            "denoise": 0.2,
+            "steps": 12,
+            "upscaler": "Lanczos"
+          },
+          "note": "Same as Realistic but with a very light second pass so quoted words stay readable."
+        }
+      ]
+    },
+    {
+      "id": "chroma1-hd",
+      "name": "Chroma1-HD",
+      "tagline": "8.9B open model derived from FLUX.1 [schnell]: creative, diverse, great with LoRAs. Apache-2.0.",
+      "vendor": "Lodestone Rock (community)",
+      "family": "chroma",
+      "tasks": [
+        "txt2img",
+        "img2img"
+      ],
+      "license": {
+        "name": "Apache-2.0",
+        "commercial": true,
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "source": "https://huggingface.co/lodestones/Chroma1-HD",
+        "summary": "Free for personal AND commercial use (selling images, client work, products, ads). You own what you generate. No royalties.",
+        "conditions": [
+          "Keep the Apache-2.0 licence text and copyright notice if you redistribute the model files.",
+          "The model comes without warranty. You are responsible for what you create.",
+          "Model by lodestones."
+        ]
+      },
+      "badges": [
+        "Creative",
+        "Image-to-image",
+        "New",
+        "Commercial OK"
+      ],
+      "contentNote": "Chroma is an open community model with little built-in content filtering. You are responsible for what you generate and for following the law.",
+      "hardware": {
+        "minVramGB": 6,
+        "recVramGB": 12,
+        "minRamGB": 16
+      },
+      "defaults": {
+        "steps": 40,
+        "cfg": 3.0,
+        "sampler": "euler",
+        "width": 1024,
+        "height": 1024,
+        "strength": 0.7,
+        "negativePrompt": true
+      },
+      "flags": [
+        "--diffusion-fa"
+      ],
+      "components": {
+        "diffusion": {
+          "kind": "diffusion",
+          "label": "Diffusion model (GGUF)",
+          "repo": "silveroxides/Chroma1-HD-GGUF",
+          "default": "Q5_K_M",
+          "quants": [
+            {
+              "id": "Q8_0",
+              "match": "^Chroma1-HD-Q8_0\\.gguf$",
+              "gb": 9.07,
+              "note": "Best quality"
+            },
+            {
+              "id": "Q6_K",
+              "match": "^Chroma1-HD-Q6_K\\.gguf$",
+              "gb": 7.13
+            },
+            {
+              "id": "Q5_K_M",
+              "match": "^Chroma1-HD-Q5_K_M\\.gguf$",
+              "gb": 6.19,
+              "note": "Recommended"
+            },
+            {
+              "id": "Q4_K_M",
+              "match": "^Chroma1-HD-Q4_K_M\\.gguf$",
+              "gb": 5.18
+            },
+            {
+              "id": "Q4_0",
+              "match": "^Chroma1-HD-Q4_0\\.gguf$",
+              "gb": 5.06,
+              "note": "Smallest recommended"
+            }
+          ]
+        },
+        "vae": {
+          "kind": "vae",
+          "label": "VAE (FLUX.1 autoencoder)",
+          "repo": "Comfy-Org/z_image_turbo",
+          "file": "split_files/vae/ae.safetensors",
+          "gb": 0.34
+        },
+        "t5xxl": {
+          "kind": "t5xxl",
+          "label": "T5-XXL text encoder",
+          "repo": "comfyanonymous/flux_text_encoders",
+          "default": "fp8",
+          "quants": [
+            {
+              "id": "fp8",
+              "match": "^t5xxl_fp8_e4m3fn\\.safetensors$",
+              "gb": 4.9
+            },
+            {
+              "id": "fp16",
+              "match": "^t5xxl_fp16\\.safetensors$",
+              "gb": 9.8,
+              "note": "Higher precision"
+            }
+          ]
+        }
+      },
+      "usage": "Creative and diverse, great with LoRAs, derived from FLUX.1 [schnell]. 40 steps, guidance 3, negative prompt supported. Has almost no built-in content filter."
+    },
+    {
+      "id": "moss-image-sft",
+      "name": "MOSS-Image SFT (5B)",
+      "tagline": "Open 5B model that is very good at words in pictures and long, detailed prompts. Apache-2.0.",
+      "vendor": "OpenMOSS",
+      "family": "moss-image",
+      "tasks": [
+        "txt2img"
+      ],
+      "license": {
+        "name": "Apache-2.0",
+        "commercial": true,
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "source": "https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT",
+        "summary": "Free for personal AND commercial use (selling images, client work, products, ads). You own what you generate. No royalties.",
+        "conditions": [
+          "Keep the Apache-2.0 licence text and copyright notice if you redistribute the model files.",
+          "The model comes without warranty. You are responsible for what you create.",
+          "Model by OpenMOSS (MOSS-Image). Quantised files by leejet. Text encoder: Qwen3.5-9B (Apache-2.0, Alibaba Qwen team). VAE: Flux 2 VAE as packaged by Comfy-Org (Apache-2.0)."
+        ]
+      },
+      "badges": [
+        "Text in images",
+        "Posters",
+        "Long prompts",
+        "New",
+        "Commercial OK"
+      ],
+      "hardware": {
+        "minVramGB": 8,
+        "recVramGB": 12,
+        "minRamGB": 16
+      },
+      "defaults": {
+        "steps": 30,
+        "cfg": 3.0,
+        "sampler": "euler",
+        "width": 1024,
+        "height": 1024,
+        "strength": 0.7,
+        "negativePrompt": true
+      },
+      "minEngineBuild": 982,
+      "flags": [],
+      "components": {
+        "diffusion": {
+          "kind": "diffusion",
+          "label": "Diffusion model (GGUF)",
+          "repo": "leejet/MOSS-Image-SFT-GGUF",
+          "default": "Q8_0",
+          "quants": [
+            {
+              "id": "Q8_0",
+              "match": "^MOSS-Image-SFT-Q8_0\\.gguf$",
+              "gb": 5.71,
+              "note": "Best quality"
+            },
+            {
+              "id": "Q6_K",
+              "match": "^MOSS-Image-SFT-Q6_K\\.gguf$",
+              "gb": 4.55,
+              "note": "Very close to Q8"
+            },
+            {
+              "id": "Q5_K",
+              "match": "^MOSS-Image-SFT-Q5_K\\.gguf$",
+              "gb": 3.92,
+              "note": "Balanced"
+            },
+            {
+              "id": "Q4_K",
+              "match": "^MOSS-Image-SFT-Q4_K\\.gguf$",
+              "gb": 3.33,
+              "note": "Small, for 6-8 GB GPUs"
+            },
+            {
+              "id": "Q2_K",
+              "match": "^MOSS-Image-SFT-Q2_K\\.gguf$",
+              "gb": 2.21,
+              "note": "Smallest, visibly lower quality"
+            }
+          ]
+        },
+        "vae": {
+          "kind": "vae",
+          "label": "VAE (Flux 2, small)",
+          "repo": "Comfy-Org/MOSS-Image",
+          "file": "vae/flux2-vae_small.safetensors",
+          "gb": 0.25
+        },
+        "llm": {
+          "kind": "llm",
+          "label": "Text encoder (Qwen3.5 9B)",
+          "repo": "unsloth/Qwen3.5-9B-GGUF",
+          "default": "Q4_K_M",
+          "quants": [
+            {
+              "id": "Q4_K_M",
+              "match": "^Qwen3\\.5-9B-Q4_K_M\\.gguf$",
+              "gb": 5.6,
+              "note": "Recommended"
+            },
+            {
+              "id": "Q3_K_M",
+              "match": "^Qwen3\\.5-9B-Q3_K_M\\.gguf$",
+              "gb": 4.67,
+              "note": "Smaller, slightly less accurate prompts"
+            }
+          ]
+        },
+        "tokenizer": {
+          "kind": "tokenizer",
+          "label": "Tokenizer (Qwen3.5)",
+          "repo": "OpenMOSS-Team/MOSS-Image-Base",
+          "file": "tokenizer/tokenizer.json",
+          "gb": 0.02
+        }
+      },
+      "presets": [
+        {
+          "id": "draft",
+          "label": "Fast draft",
+          "steps": 20,
+          "cfg": 3.0,
+          "sampler": "euler",
+          "hires": null,
+          "note": "Quick check of the idea."
+        },
+        {
+          "id": "standard",
+          "label": "Standard",
+          "steps": 30,
+          "cfg": 3.0,
+          "sampler": "euler",
+          "hires": null,
+          "note": "Good balance of speed and detail."
+        },
+        {
+          "id": "quality",
+          "label": "Full quality",
+          "steps": 50,
+          "cfg": 3.0,
+          "sampler": "euler",
+          "hires": null,
+          "note": "The 50 steps / guidance 3 the model authors recommend."
+        },
+        {
+          "id": "realistic",
+          "label": "Realistic detail",
+          "steps": 30,
+          "cfg": 3.0,
+          "sampler": "euler",
+          "hires": {
+            "scale": 1.5,
+            "denoise": 0.35,
+            "steps": 15,
+            "upscaler": "Lanczos"
+          },
+          "note": "Like the Ep40 'Upscale, keep the picture' workflow: draw, enlarge, then redraw lightly (denoise 0.35, 15 steps). Slower; needs more memory."
+        }
+      ],
+      "usage": "Strong at posters, menus, signs and covers. Describe the picture in full sentences and put the exact words in double quotes, e.g. white letters read \"PIXA CAFE\". Skip '8k, masterpiece'. Use multiples of 16; 1 to 2 megapixels works best. Needs engine build 982 or newer."
+    }
+  ],
+  "schedulers": [
+    "discrete",
+    "simple",
+    "karras",
+    "exponential",
+    "sgm_uniform",
+    "smoothstep",
+    "beta",
+    "kl_optimal",
+    "bong_tangent"
+  ],
+  "hiresUpscalers": [
+    "Lanczos",
+    "Latent (nearest-exact)",
+    "Latent (bicubic)",
+    "Latent (antialiased)",
+    "Nearest"
+  ]
+}

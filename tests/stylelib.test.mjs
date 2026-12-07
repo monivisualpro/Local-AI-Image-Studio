@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import * as S from '../src/editor/styleLib.ts';
+import * as FX from '../src/editor/effects.ts';
+let n = 0; const t = (name, f) => { f(); n++; console.log('ok -', name); };
+const defs = () => [FX.createDropShadow(), FX.createStroke(), FX.createColorOverlay()];
+t('garbage gives no effects; unknown effect types are dropped', () => { assert.deepEqual(S.cleanEffects('x'), []); assert.deepEqual(S.cleanEffects([{ type: 'nuke' }, null, 5, { type: 'constructor' }]), []); });
+t('a saved value is kept when it has the right kind', () => { const d = defs(), s = d.find(x => x.type === 'dropShadow'); const raw = [{ ...s, enabled: true, distance: 17 }]; const c = S.cleanEffects(raw).find(x => x.type === 'dropShadow'); assert.equal(c.enabled, true); assert.equal(c.distance, 17); });
+t('a value of the wrong kind falls back to the default', () => { const d = FX.createDropShadow(); const c = S.cleanEffects([{ type: 'dropShadow', distance: 'far', enabled: 'yes', opacity: NaN }]).find(x => x.type === 'dropShadow'); assert.equal(c.distance, d.distance); assert.equal(c.enabled, d.enabled); assert.equal(c.opacity, d.opacity); });
+t('unknown keys are stripped (no way to smuggle extra data in)', () => { const c = S.cleanEffects([{ type: 'stroke', evil: { a: 1 }, __proto__: { x: 1 } }]).find(x => x.type === 'stroke'); assert.equal('evil' in c, false); });
+t('strings with odd characters are refused, plain colours and blend names accepted', () => { const d = FX.createColorOverlay(); const bad = S.cleanEffects([{ type: 'colorOverlay', color: '<script>' }]).find(x => x.type === 'colorOverlay'); assert.equal(bad.color, d.color); const ok = S.cleanEffects([{ type: 'colorOverlay', color: '#ff8800', blendMode: 'multiply' }]).find(x => x.type === 'colorOverlay'); assert.equal(ok.color, '#ff8800'); assert.equal(ok.blendMode, 'multiply'); });
+t('cleaned effects are new objects, not shared with the defaults', () => { const a = S.cleanEffects([{ type: 'stroke' }]), b = S.cleanEffects([{ type: 'stroke' }]); a[0].enabled = !a[0].enabled; assert.notEqual(a[0].enabled, b[0].enabled); });
+t('style list: names trimmed, empty and duplicate names dropped, max 200', () => { const l = S.cleanStyles([{ name: ' A ', effects: [] }, { name: 'a', effects: [] }, { name: '', effects: [] }, 5]); assert.deepEqual(l.map(x => x.name), ['A']); assert.equal(S.cleanStyles(Array.from({ length: 300 }, (_, i) => ({ name: 'n' + i, effects: [] }))).length, 200); });
+t('addStyle replaces by name; hasActiveEffect needs an enabled effect', () => { const p = { name: 'X', effects: S.cleanEffects([{ type: 'stroke' }]) }; assert.equal(S.addStyle(S.addStyle([], p), { ...p }).length, 1); const e = S.cleanEffects([{ type: 'stroke', enabled: false }]); assert.equal(S.hasActiveEffect(e), false); e[0].enabled = true; assert.equal(S.hasActiveEffect(e), true); });
+console.log(n + ' tests passed');

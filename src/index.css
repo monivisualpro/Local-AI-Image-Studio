@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   AI IMAGE STUDIO design tokens (Moni Visual Pro)
+   Palette: deep navy workspace, slightly lighter panels, raised controls,
+   blue primary + cyan accent. Every colour in the app comes from here.
+   --------------------------------------------------------------------------- */
+@theme {
+  --color-base: #080F1C;       /* main background */
+  --color-inset: #0B1526;      /* wells, inputs, canvas surround */
+  --color-panel: #111D30;      /* docks, header, menus */
+  --color-raised: #1B2A42;     /* buttons, cards, hover */
+  --color-raised-2: #22344F;   /* hover on raised */
+  --color-brand: #247BFF;      /* primary blue */
+  --color-brand-2: #3A8BFF;
+  --color-accent: #36C8FF;     /* cyan accent */
+  --color-ink: #DCE7F7;        /* primary text */
+  --color-dim: #8BA4CF;        /* secondary text */
+  --color-faint: #8AA0C6;      /* muted text (>= 4.5:1 on panel) */
+  --color-line: #2A3F5E;       /* borders */
+  --color-line-soft: #1F3150;  /* hairlines */
+  --heading: #FFFFFF;          /* dialog headings: pure white on the dark themes */
+  --color-ok: #32D583;
+  --color-warn: #FFB547;
+  --color-bad: #FF5C70;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  :root, html.dark {
+    color-scheme: dark;
+    --bg-main: #080F1C;
+    --bg-panel: #111D30;
+    --bg-raised: #1B2A42;
+    --primary-blue: #247BFF;
+    --cyan-accent: #36C8FF;
+    --text-primary: #DCE7F7;
+    --text-secondary: #8BA4CF;
+    --text-muted: #8AA0C6;
+    --border-subtle: #2A3F5E;
+    --success: #32D583;
+    --warning: #FFB547;
+    --error: #FF5C70;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    overflow: hidden;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code, pre, .font-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+/* Native dropdown contrast across operating systems */
+select option, select optgroup { background-color: var(--bg-raised) !important; color: var(--text-primary) !important; }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #243756; border-radius: 9999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #31496E; background-clip: padding-box; border: 2px solid transparent; }
+
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* One consistent, clearly visible keyboard focus ring for every interactive element */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--cyan-accent) !important;   /* beats focus:outline-none utilities so keyboard focus is always visible */
+  outline-offset: 1px;
+}
+input[type="range"] { accent-color: var(--cyan-accent); }
+
+/* Checkerboard for transparency previews */
+.checker { background: repeating-conic-gradient(#5a6b88 0% 25%, #7d8da8 0% 50%) 50% / 12px 12px; }
+
+/* Respect reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Text you type is always white on the dark fields (unlayered so no utility class can turn it dark again). */
+input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+textarea, select, [contenteditable="true"], [contenteditable=""] {
+  color: #FFFFFF;
+  -webkit-text-fill-color: #FFFFFF;
+  caret-color: var(--cyan-accent);
+}
+input::placeholder, textarea::placeholder { color: #8AA0C6; -webkit-text-fill-color: #8AA0C6; opacity: 1; }
+input:disabled, textarea:disabled, select:disabled { color: #9FB2D6; -webkit-text-fill-color: #9FB2D6; }
+/* Dialogs: body text is white-ish, never black */
+[role="dialog"] { color: #FFFFFF; }
+[role="dialog"] h1, [role="dialog"] h2, [role="dialog"] h3, [role="dialog"] h4, [role="dialog"] h5, [role="dialog"] h6, [role="dialog"] summary, [role="dialog"] legend, [role="dialog"] th { color: #FFFFFF; }
+
+/* ---- Switchable themes (chosen in View > Theme; stored in localStorage) ---- */
+html[data-theme='darkgrey'] {
+  color-scheme: dark;
+  --color-base: #262626; --color-inset: #1E1E1E; --color-panel: #323232;
+  --color-raised: #424242; --color-raised-2: #4E4E4E;
+  --color-brand: #2D8CEB; --color-brand-2: #4A9DF0; --color-accent: #6CB6FF;
+  --color-ink: #E6E6E6; --color-dim: #B4B4B4; --color-faint: #9A9A9A;
+  --color-line: #4A4A4A; --color-line-soft: #3C3C3C;
+  --bg-main: #262626; --bg-panel: #323232; --bg-raised: #424242;
+  --primary-blue: #2D8CEB; --cyan-accent: #6CB6FF;
+  --text-primary: #E6E6E6; --text-secondary: #B4B4B4; --text-muted: #9A9A9A; --border-subtle: #4A4A4A;
+}
+
+html[data-theme='midgrey'] {
+  color-scheme: dark;
+  --color-base: #3A3A3A; --color-inset: #2F2F2F; --color-panel: #535353;
+  --color-raised: #656565; --color-raised-2: #727272;
+  --color-brand: #2D8CEB; --color-brand-2: #4A9DF0; --color-accent: #8CC8FF;
+  --color-ink: #F2F2F2; --color-dim: #D0D0D0; --color-faint: #BBBBBB;
+  --color-line: #6E6E6E; --color-line-soft: #5F5F5F;
+  --bg-main: #3A3A3A; --bg-panel: #535353; --bg-raised: #656565;
+  --primary-blue: #2D8CEB; --cyan-accent: #8CC8FF;
+  --text-primary: #F2F2F2; --text-secondary: #D0D0D0; --text-muted: #BBBBBB; --border-subtle: #6E6E6E;
+}
+
+html[data-theme='lightgrey'] {
+  color-scheme: light; --heading: #111111;
+  --color-base: #D4D4D4; --color-inset: #C8C8C8; --color-panel: #E6E6E6;
+  --color-raised: #F4F4F4; --color-raised-2: #FFFFFF;
+  --color-brand: #1473E6; --color-brand-2: #2680EB; --color-accent: #0B5FCC;
+  --color-ink: #1F1F1F; --color-dim: #444444; --color-faint: #595959;
+  --color-line: #B0B0B0; --color-line-soft: #C4C4C4;
+  --bg-main: #D4D4D4; --bg-panel: #E6E6E6; --bg-raised: #F4F4F4;
+  --primary-blue: #1473E6; --cyan-accent: #0B5FCC;
+  --text-primary: #1F1F1F; --text-secondary: #444444; --text-muted: #595959; --border-subtle: #B0B0B0;
+}
+
+html[data-theme='darkgrey'] ::-webkit-scrollbar-thumb, html[data-theme='midgrey'] ::-webkit-scrollbar-thumb { background: #707070; background-clip: padding-box; }
+html[data-theme='lightgrey'] ::-webkit-scrollbar-thumb { background: #A8A8A8; background-clip: padding-box; }

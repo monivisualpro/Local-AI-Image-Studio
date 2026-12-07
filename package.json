@@ -1,0 +1,56 @@
+{
+  "name": "local-ai-image-studio",
+  "private": true,
+  "version": "1.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=127.0.0.1",
+    "build": "vite build",
+    "lint": "tsc --noEmit",
+    "electron:dev": "concurrently -k \"vite --port=3000 --host=127.0.0.1\" \"wait-on http://127.0.0.1:3000 && electron .\"",
+    "electron:build": "vite build && electron-builder --win --config electron-builder.json --publish never --config.directories.output=output/windows",
+    "test": "node tests/catalog.test.cjs && node tests/gallery.test.cjs && node tests/unzip.test.cjs && node tests/stale.test.cjs && node tests/downloadEngine.selftest.cjs && node tests/modelStore.test.cjs && node tests/sdServer.test.cjs && node tests/sdEngine.test.cjs && node tests/design.test.mjs && node tests/batch.test.mjs && node tests/upscaler.test.cjs && node tests/fontcheck.test.cjs && node tests/editor.test.mjs && node tests/pen.test.mjs && node tests/retouch.test.mjs && node tests/toolRegistry.test.mjs && node tests/encoders.test.mjs && node tests/depth.test.mjs && node tests/filters.test.mjs && node tests/sam.test.mjs && node tests/newtools.test.mjs && node tests/quality.test.mjs && node tests/theme.test.mjs && node tests/penauto.test.mjs && node tests/slices.test.mjs && node tests/algo-poisson.test.mjs && node tests/algo-inpaint.test.mjs && node tests/algo-retouch.test.mjs && node tests/algo-credits.test.mjs && node tests/algo-clone.test.mjs && node tests/algo-matting.test.mjs && node tests/algo-magnetic.test.mjs && node tests/algo-quickselect.test.mjs && node tests/algo-brush.test.mjs && node tests/algo-edgebrush.test.mjs && node tests/algo-adjust.test.mjs && node tests/psd.test.mjs && node tests/menucatalog.test.mjs && node tests/autotone.test.mjs && node tests/filters2.test.mjs && node tests/matte.test.mjs && node tests/tone.test.mjs && node tests/formats.test.mjs && node tests/typeengine.test.mjs && node tests/transformops.test.mjs && node tests/textpath.test.mjs && node tests/blendif.test.mjs && node tests/refedit.test.mjs && node tests/history.test.mjs && node tests/dockstack.test.mjs && node tests/fillmask.test.mjs && node tests/psdpaths.test.mjs && node tests/smartfx.test.mjs && node tests/objectfinder.test.mjs && node tests/seamcarve.test.mjs && node tests/smartobject.test.mjs && node tests/brushextras.test.mjs && node tests/runstyles.test.mjs && node tests/areatype.test.mjs && node tests/toolicons.test.mjs && node tests/loras.test.mjs && node tests/queue.test.mjs && node tests/pnginfo.test.mjs && node tests/guides.test.mjs && node tests/wildcards.test.mjs && node tests/brandkit.test.mjs && node tests/ocrcheck.test.mjs && node tests/ocr.test.mjs && node tests/structureref.test.mjs && node tests/prompttools.test.mjs && node tests/icc.test.mjs && node tests/seamlessmath.test.mjs && node tests/regions.test.mjs && node tests/liverunner.test.mjs && node tests/packaging.test.mjs && node tests/a11y.test.mjs && node tests/textrouting.test.mjs && node tests/ocrprep.test.mjs && node tests/queuestore.test.mjs && node tests/phase1ops.test.mjs && node tests/filters3.test.mjs && node tests/liquify.test.mjs && node tests/stackmodes.test.mjs && node tests/shapebool.test.mjs && node tests/colormatch.test.mjs && node tests/customshape.test.mjs && node tests/datasets.test.mjs && node tests/batchops.test.mjs && node tests/cropstraighten.test.mjs && node tests/autoalign.test.mjs && node tests/modeops.test.mjs && node tests/measure.test.mjs && node tests/layercomps.test.mjs && node tests/warptext.test.mjs && node tests/typestyles.test.mjs && node tests/prefs.test.mjs && node tests/guidelayout.test.mjs && node tests/presetbundle.test.mjs && node tests/otfeatures.test.mjs && node tests/antialias.test.mjs && node tests/proof.test.mjs && node tests/proofcvd.test.mjs && node tests/toolpresets.test.mjs && node tests/stylelib.test.mjs && node tests/historylog.test.mjs && node tests/imageassets.test.mjs && node tests/spell.test.mjs && node tests/floatpanels.test.mjs && node tests/units.test.mjs && node tests/autosave.test.mjs && node tests/styleref.test.mjs && node tests/svgexport.test.mjs && node tests/seamless.test.mjs && node tests/print.test.mjs && node tests/templates.test.mjs && node tests/vision.test.cjs && node tests/ort-wasm.test.cjs && node tests/pressure.test.mjs && node tests/batchgrid.test.mjs && node tests/menutree.test.mjs",
+    "test:electron": "vite build && node tests/electron-runner.cjs",
+    "test:editor-desktop": "vite build && node tests/electron-editor-runner.cjs"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@tesseract.js-data/ara": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/hin": "^1.0.0",
+    "@tesseract.js-data/urd": "^1.0.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "ag-psd": "^34.1.0",
+    "dictionary-en": "^4.0.0",
+    "lcms-wasm": "^1.0.5",
+    "lucide-react": "^1.59.0",
+    "nspell": "^2.1.5",
+    "onnxruntime-web": "^1.30.0",
+    "polygon-clipping": "^0.15.7",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "tesseract.js": "^7.0.0",
+    "vite": "^8.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "axe-core": "^4.14.1",
+    "concurrently": "^10.0.5",
+    "electron": "^44.4.5",
+    "electron-builder": "^26.15.3",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "wait-on": "^9.1.0"
+  },
+  "main": "electron/main.cjs",
+  "author": "Moni Visual Pro",
+  "description": "Local text-to-image and image-to-image studio (FLUX.2 klein, Ovis-Image, Z-Image, Chroma, SDXL ...) powered by stable-diffusion.cpp",
+  "optionalDependencies": {
+    "pdfjs-dist": "^6.4.299"
+  },
+  "license": "MIT"
+}

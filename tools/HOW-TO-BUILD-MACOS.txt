@@ -1,0 +1,12 @@
+macOS installers (.dmg / .zip) can only be built on a Mac - this is an Apple/electron-builder rule, not a limit of this project.
+
+Option A - on any Mac (5 minutes)
+  1. Install Node.js 20+ from https://nodejs.org
+  2. Copy this project folder to the Mac, open Terminal in it and run:   ./build-all.sh
+  3. The installers appear in  output/macOS   (Apple Silicon and Intel builds).
+  The app is not signed, so on first open: right-click the app > Open.
+
+Option B - no Mac needed: GitHub Actions
+  1. Push this project to a GitHub repository.
+  2. Open the Actions tab > "Build installers" > Run workflow.
+  3. When it finishes, download the artifacts "windows", "macOS" and "linux".

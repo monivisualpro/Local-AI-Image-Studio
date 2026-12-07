@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1220"/>
+      <stop offset="1" stop-color="#151C2E"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00D9FF"/>
+      <stop offset="1" stop-color="#7B5CFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <!-- picture frame -->
+  <rect x="48" y="62" width="160" height="124" rx="18" fill="none" stroke="url(#sky)" stroke-width="10"/>
+  <!-- mountains -->
+  <path d="M60 176 L106 112 L134 150 L156 122 L196 176 Z" fill="url(#sky)" opacity="0.9"/>
+  <!-- sun -->
+  <circle cx="168" cy="96" r="12" fill="#FFB547"/>
+  <!-- sparkle (AI) -->
+  <path d="M200 30 L206 48 L224 54 L206 60 L200 78 L194 60 L176 54 L194 48 Z" fill="#F5F7FA"/>
+</svg>

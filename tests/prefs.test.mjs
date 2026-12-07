@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import * as P from '../src/editor/prefs.ts';
+let n = 0; const t = (name, f) => { f(); n++; console.log('ok -', name); };
+t('garbage input falls back to defaults', () => { assert.deepEqual(P.cleanPrefs(null), P.PREF_DEFAULTS); assert.deepEqual(P.cleanPrefs('x'), P.PREF_DEFAULTS); });
+t('numbers are clamped and rounded', () => { const c = P.cleanPrefs({ gridSpacing: 99999, checkerSize: 1 }); assert.equal(c.gridSpacing, 1000); assert.equal(c.checkerSize, 4); assert.equal(P.cleanPrefs({ checkerSize: 12.6 }).checkerSize, 13); assert.equal(P.cleanPrefs({ gridSpacing: NaN }).gridSpacing, 0); });
+t('only #rrggbb colours are accepted', () => { assert.equal(P.cleanPrefs({ gridColor: 'red' }).gridColor, P.PREF_DEFAULTS.gridColor); assert.equal(P.cleanPrefs({ gridColor: 'url(x)' }).gridColor, P.PREF_DEFAULTS.gridColor); assert.equal(P.cleanPrefs({ gridColor: '#FF0000' }).gridColor, '#FF0000'); });
+t('withAlpha converts hex to rgba', () => { assert.equal(P.withAlpha('#ff8000', 0.5), 'rgba(255,128,0,0.5)'); });
+t('every colour choice and checker theme is valid', () => { for (const [h] of P.COLOR_CHOICES) assert.equal(P.cleanPrefs({ gridColor: h }).gridColor, h); for (const th of P.CHECKER_THEMES) assert.equal(P.cleanPrefs({ checkerLight: th[2][0], checkerDark: th[2][1] }).checkerDark, th[2][1]); });
+t('cursor style accepts only the three known values', () => { assert.equal(P.cleanPrefs({ cursor: 'cross' }).cursor, 'cross'); assert.equal(P.cleanPrefs({ cursor: 'both' }).cursor, 'both'); assert.equal(P.cleanPrefs({ cursor: 'bomb' }).cursor, 'outline'); assert.equal(P.cleanPrefs({}).cursor, 'outline'); });
+console.log(n + ' tests passed');

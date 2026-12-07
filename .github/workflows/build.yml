@@ -1,0 +1,83 @@
+name: Build installers (Windows, macOS, Linux)
+
+# Run by hand: GitHub > Actions > "Build installers" > Run workflow.
+# Run by tag:  git tag v1.2.0 && git push origin v1.2.0  (also attaches the installers to a GitHub Release).
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Type check, unit tests and the web build. Reports problems but does not stop the installers
+  # (the engine test needs the downloaded engine; read its result in the log).
+  check:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm install --legacy-peer-deps
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+
+  build:
+    name: Installer (${{ matrix.folder }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, folder: windows, flags: '--win' }
+          - { os: macos-latest,   folder: macOS,   flags: '--mac' }
+          - { os: ubuntu-latest,  folder: linux,   flags: '--linux AppImage tar.gz' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm install --legacy-peer-deps
+      - run: npm run build
+      - name: Package
+        run: npx electron-builder ${{ matrix.flags }} --config electron-builder.json --publish never --config.directories.output=output/${{ matrix.folder }}
+        env:
+          # No code-signing certificate is configured: Windows shows SmartScreen and macOS Gatekeeper warnings.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.folder }}
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            output/${{ matrix.folder }}/*.exe
+            output/${{ matrix.folder }}/*.dmg
+            output/${{ matrix.folder }}/*.zip
+            output/${{ matrix.folder }}/*.AppImage
+            output/${{ matrix.folder }}/*.tar.gz
+
+  # Only for tag pushes: gather the three installers into one GitHub Release.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          path: release
+          merge-multiple: true
+      - run: cd release && sha256sum * > SHA256SUMS.txt && ls -la
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true

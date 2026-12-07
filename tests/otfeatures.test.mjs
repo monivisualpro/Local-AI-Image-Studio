@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import * as F from '../src/design/otFeatures.ts';
+let n = 0; const t = (name, f) => { f(); n++; console.log('ok -', name); };
+t('unknown, duplicate and non-string tags are dropped', () => assert.deepEqual(F.cleanFeatures(['dlig', 'evil"; x', 'dlig', 5, null, 'ss03']), ['dlig', 'ss03']));
+t('not-an-array gives an empty list', () => { assert.deepEqual(F.cleanFeatures('liga'), []); assert.deepEqual(F.cleanFeatures(undefined), []); });
+t('order is stable regardless of input order', () => assert.deepEqual(F.cleanFeatures(['ss05', 'tnum', 'liga']), ['liga', 'ss05', 'tnum']));
+t('lining and oldstyle exclude each other; so do proportional and tabular', () => { assert.deepEqual(F.cleanFeatures(['lnum', 'onum']), ['onum']); assert.deepEqual(F.cleanFeatures(['tnum', 'pnum']), ['pnum']); assert.deepEqual(F.cleanFeatures(['pnum', 'lnum']), ['lnum', 'pnum']); });
+t('toggle turns a feature on and off', () => { const a = F.toggleFeature([], 'dlig'); assert.deepEqual(a, ['dlig']); assert.deepEqual(F.toggleFeature(a, 'dlig'), []); });
+t('all 20 stylistic sets are valid', () => { for (let i = 1; i <= 20; i++) assert.deepEqual(F.toggleFeature([], 'ss' + String(i).padStart(2, '0')).length, 1); assert.equal(F.SS_TAGS.length, 20); assert.deepEqual(F.cleanFeatures(['ss21', 'ss00']), []); });
+t('numeral styles round-trip for all nine', () => { for (const s of F.NUMERAL_STYLES) assert.equal(F.numeralId(F.setNumerals(['dlig'], s.id)), s.id); });
+t('setNumerals keeps other features and replaces the old numeral choice', () => assert.deepEqual(F.setNumerals(['dlig', 'tnum'], 'oldstyle'), ['dlig', 'onum']));
+t('Default numerals clears numeral tags only', () => assert.deepEqual(F.setNumerals(['liga', 'tnum', 'onum'], 'default'), ['liga']));
+t('featureSettings makes valid CSS and is empty for none', () => { assert.equal(F.featureSettings(['dlig', 'ss03']), '"dlig" 1, "ss03" 1'); assert.equal(F.featureSettings([]), ''); });
+t('featureFamily differs per set and equals the family when none', () => { assert.equal(F.featureFamily('Poppins', []), 'Poppins'); assert.notEqual(F.featureFamily('Poppins', ['dlig']), F.featureFamily('Poppins', ['ss01'])); assert.equal(F.featureFamily('A', ['liga']), F.featureFamily('A', ['liga', 'liga'])); });
+console.log(n + ' tests passed');

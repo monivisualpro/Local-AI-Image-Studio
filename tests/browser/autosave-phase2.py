@@ -1,0 +1,51 @@
+import os, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from playwright.sync_api import sync_playwright
+from h import SETUP, ok, report
+import base64
+import base64
+MOCK=open('mock.js').read()
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1600,'height':1000}); errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.add_init_script(MOCK); pg.add_init_script("(()=>{const o=window.studio;const ed=new Proxy(o.editor,{get:(t,k)=>k==='exportFile'?(async a=>{window.__saved=a;return {ok:true,path:'x'}}):t[k]});window.studio=new Proxy(o,{get:(t,k)=>k==='editor'?ed:t[k]})})()")
+    pg.goto('http://localhost:4174/'); pg.wait_for_timeout(2500)
+    pg.get_by_role('tab',name='AI Editor').click(); pg.wait_for_timeout(1200); pg.evaluate(SETUP); pg.wait_for_timeout(300)
+    E=lambda js: pg.evaluate("()=>{const e=window.__editor;const d=e.doc;return "+js+"}")
+    run=lambda i: (pg.evaluate("(i)=>window.__registry.run(i)", i), pg.wait_for_timeout(700))
+    def dlg(vals):
+        d=pg.get_by_role('dialog'); d.wait_for(timeout=5000)
+        for k,v in vals.items():
+            f=d.get_by_label(k, exact=True)
+            if f.evaluate("e=>e.tagName")=='SELECT': f.select_option(v)
+            else: f.fill(v)
+        d.get_by_role('button',name='OK',exact=True).click(); pg.wait_for_timeout(1000)
+    st=lambda: pg.evaluate("()=>JSON.parse(localStorage.getItem('ai-image-studio.workspace.v1')||'{}')")
+    T=lambda t: pg.locator(f'[data-testid="{t}"]')
+    idb=lambda: pg.evaluate("()=>new Promise(r=>{const q=indexedDB.open('lais-recovery',1);q.onupgradeneeded=()=>q.result.createObjectStore('snap');q.onsuccess=()=>{const t=q.result.transaction('snap','readonly').objectStore('snap').get('current');t.onsuccess=()=>{const v=t.result;q.result.close();r(v?{name:v.name,time:v.time,len:v.json.length}:null)}}})")
+    clear=lambda: pg.evaluate("()=>new Promise(r=>{const q=indexedDB.open('lais-recovery',1);q.onupgradeneeded=()=>q.result.createObjectStore('snap');q.onsuccess=()=>{const t=q.result.transaction('snap','readwrite');t.objectStore('snap').delete('current');t.oncomplete=()=>{q.result.close();r(1)}}})")
+    clear()
+    run('prefs-file-handling'); d=pg.get_by_role('dialog'); d.wait_for(timeout=5000); opts=d.get_by_label('Keep a recovery copy',exact=True).locator('option').all_inner_texts(); ok('offers Off / 1 / 5 / 10 / 30 minutes', opts==['Off','Every minute','Every 5 minutes','Every 10 minutes','Every 30 minutes'], opts)
+    d.get_by_label('Keep a recovery copy',exact=True).select_option('1'); d.get_by_role('button',name='OK',exact=True).click(); pg.wait_for_timeout(500)
+    ok('interval saved', pg.evaluate("()=>JSON.parse(localStorage.getItem('editorPrefs')).autosaveMin")==1)
+    E("(d.layers[0].name='RecoverMe',e.dirty=false,1)")
+    ok('nothing to save while the picture is unchanged', pg.evaluate('()=>window.__editor.autosaveNow()')==False and idb() is None)
+    E("(e.markDirty(),1)"); ok('a changed picture is saved to the recovery store', pg.evaluate('()=>window.__editor.autosaveNow()')==True)
+    s=idb(); ok('snapshot stored with name and content', s and s['len']>100, s)
+    E("(e.dirty=false,1)"); pg.wait_for_timeout(7500); ok('after saving (not dirty) the recovery copy is removed', idb() is None, idb())
+    E("(e.markDirty(),1)"); pg.evaluate('()=>window.__editor.autosaveNow()')
+    pg.reload(); pg.wait_for_timeout(2500); pg.get_by_role('tab',name='AI Editor').click(); pg.wait_for_timeout(2500)
+    d=pg.get_by_role('dialog'); d.wait_for(timeout=8000); ok('on start the app offers to recover', 'Recover unsaved work' in d.inner_text() or d.get_by_text('Recover unsaved work?').count()>0, d.inner_text()[:160])
+    d.get_by_label('What to do',exact=True).select_option('later'); d.get_by_role('button',name='Continue',exact=True).click(); pg.wait_for_timeout(500)
+    ok('Ask me again later keeps the copy', idb() is not None)
+    run('file-recover-unsaved'); d=pg.get_by_role('dialog'); d.wait_for(timeout=5000)
+    d.get_by_label('What to do',exact=True).select_option('recover'); d.get_by_role('button',name='Continue',exact=True).click(); pg.wait_for_timeout(1500)
+    ok('recovered picture has the saved layer and the recovered name', E("d.layers.some(l=>l.name==='RecoverMe')") and E('d.name').endswith('(recovered)'), [E('d.name'), E('d.layers.map(l=>l.name).join()')])
+    ok('and it is marked unsaved', E('e.dirty')==True)
+    E("(e.dirty=false,1)"); pg.wait_for_timeout(7500); ok('once the recovered picture is saved the copy is gone', idb() is None, idb())
+    ok('menu command with nothing stored says so', (run('file-recover-unsaved'), pg.wait_for_timeout(500), pg.get_by_role('dialog').count()==0)[2])
+    E("(e.markDirty(),1)"); pg.evaluate('()=>window.__editor.autosaveNow()'); run('prefs-file-handling'); d=pg.get_by_role('dialog'); d.wait_for(timeout=5000); d.get_by_label('Stored recovery copy',exact=True).select_option('delete'); d.get_by_role('button',name='OK',exact=True).click(); pg.wait_for_timeout(800)
+    ok('Delete it now removes the stored copy', idb() is None)
+    pg.evaluate("()=>{const p=JSON.parse(localStorage.getItem('editorPrefs'));p.autosaveMin=0;localStorage.setItem('editorPrefs',JSON.stringify(p))}")
+    ok('no page errors', not errs, errs)
+report()

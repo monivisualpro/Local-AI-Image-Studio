@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import * as G from '../src/editor/guideLayout.ts';
+let n = 0; const t = (name, f) => { f(); n++; console.log('ok -', name); };
+const pos = (gs, a) => gs.filter(g => g.axis === a).map(g => g.pos).sort((x, y) => x - y);
+t('3 columns, no gutter or margin: guides at thirds', () => { const g = G.guideLayout({ columns: 3, rows: 0, gutter: 0, margin: 0, w: 300, h: 200 }); assert.deepEqual(pos(g, 'v'), [100, 200]); assert.deepEqual(pos(g, 'h'), []); });
+t('margin adds guides on both sides', () => { const g = G.guideLayout({ columns: 1, rows: 1, gutter: 0, margin: 20, w: 300, h: 200 }); assert.deepEqual(pos(g, 'v'), [20, 280]); assert.deepEqual(pos(g, 'h'), [20, 180]); });
+t('gutter makes two guides per split and cells stay equal', () => { const g = G.guideLayout({ columns: 2, rows: 0, gutter: 20, margin: 0, w: 220, h: 100 }); assert.deepEqual(pos(g, 'v'), [100, 120]); });
+t('margin + gutter: cells are equal width', () => { const g = pos(G.guideLayout({ columns: 3, rows: 0, gutter: 10, margin: 10, w: 340, h: 100 }), 'v'); assert.deepEqual(g, [10, 110, 120, 220, 230, 330]); });
+t('impossible layouts give no split guides instead of nonsense', () => { assert.deepEqual(pos(G.guideLayout({ columns: 5, rows: 0, gutter: 100, margin: 0, w: 200, h: 100 }), 'v'), []); });
+t('guides outside the picture are dropped', () => { assert.deepEqual(pos(G.guideLayout({ columns: 1, rows: 1, gutter: 0, margin: 500, w: 300, h: 200 }), 'v'), []); });
+t('guidesFromRect gives four edges', () => { const g = G.guidesFromRect({ x: 10, y: 20, w: 30, h: 40 }); assert.deepEqual(pos(g, 'v'), [10, 40]); assert.deepEqual(pos(g, 'h'), [20, 60]); });
+t('mergeGuides skips duplicates', () => { const m = G.mergeGuides([{ axis: 'v', pos: 10 }], [{ axis: 'v', pos: 10 }, { axis: 'h', pos: 10 }]); assert.equal(m.length, 2); });
+console.log(n + ' tests passed');

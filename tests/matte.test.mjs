@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { removeMatte, defringe } from '../src/editor/matte.ts';
+import { distributeByEdge } from '../src/editor/groups.ts';
+let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok -', name); };
+t('remove black matte undoes premultiplication on a half-transparent pixel', () => { const d = new Uint8ClampedArray([100, 50, 0, 128]); removeMatte(d, [0, 0, 0]); assert.ok(Math.abs(d[0] - 199) <= 2 && Math.abs(d[1] - 99) <= 2 && d[3] === 128); });
+t('remove white matte removes the white halo', () => { const a = 128, k = a / 255, base = [200, 100, 0]; const d = new Uint8ClampedArray([...base.map(v => v * k + 255 * (1 - k)), a]); removeMatte(d, [255, 255, 255]); assert.ok(base.every((v, i) => Math.abs(d[i] - v) <= 2), [...d].join()); });
+t('solid and fully transparent pixels are untouched', () => { const d = new Uint8ClampedArray([9, 8, 7, 255, 1, 2, 3, 0]); removeMatte(d, [255, 255, 255]); assert.deepEqual([...d], [9, 8, 7, 255, 1, 2, 3, 0]); });
+t('defringe pulls edge colour from solid neighbours and keeps alpha', () => { const w = 5, h = 1, d = new Uint8ClampedArray(w * 4); for (let x = 0; x < w; x++) { d.set(x < 3 ? [10, 200, 10, 255] : [255, 255, 255, x === 3 ? 100 : 0], x * 4); } defringe(d, w, h, 2); assert.deepEqual([...d.slice(12, 16)], [10, 200, 10, 100]); assert.equal(d[16 + 3], 0); });
+t('distribute by centre spaces the centres evenly and keeps the ends', () => { const items = [{ id: 'a', x: 0, y: 0, w: 10, h: 10 }, { id: 'b', x: 12, y: 0, w: 50, h: 10 }, { id: 'c', x: 100, y: 0, w: 10, h: 10 }]; const o = distributeByEdge(items, 'centerH'); assert.equal(o.a, undefined); assert.equal(o.c, undefined); assert.equal(12 + 25 + o.b.dx, 55); assert.deepEqual(distributeByEdge(items.slice(0, 2), 'left'), {}); });
+console.log(`${n} tests passed`);

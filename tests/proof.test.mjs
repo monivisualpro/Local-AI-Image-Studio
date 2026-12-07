@@ -1,0 +1,21 @@
+// Soft proofing and gamut warning with the bundled FOGRA39L profile (real lcms-wasm round trips).
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { instantiate } from 'lcms-wasm';
+import { proofRgba } from '../src/design/icc.ts';
+const lcms = await instantiate();
+const prof = new Uint8Array(fs.readFileSync(new URL('../src/assets/profiles/FOGRA39L_coated.icc', import.meta.url)));
+let n = 0; const t = async (name, f) => { await f(); n++; console.log('ok -', name); };
+const px = (...c) => new Uint8ClampedArray(c.flat());
+const SAT = [0, 255, 0, 255], WHITE = [255, 255, 255, 255], BLACK = [0, 0, 0, 255], GREY = [128, 128, 128, 255];
+await t('white stays white and black stays dark (black point compensation keeps the contrast)', () => { const o = proofRgba(lcms, px(WHITE, BLACK), prof); assert.ok(o[0] > 245 && o[1] > 245 && o[2] > 245, [...o.slice(0, 3)]); assert.ok(o[4] < 40, 'black: ' + o[4]); });
+await t('a saturated screen green is dulled by the press (that is the point of proofing)', () => { const o = proofRgba(lcms, px(SAT), prof); assert.ok(o[0] > 30 && o[2] > 30, [...o.slice(0, 3)]); assert.ok(o[1] < 255); });
+await t('alpha is kept', () => { const o = proofRgba(lcms, px([200, 50, 50, 77]), prof); assert.equal(o[3], 77); });
+await t('gamut warning paints out-of-gamut colours grey and leaves safe colours exact', () => { const o = proofRgba(lcms, px(SAT, WHITE, GREY), prof, { gamutWarning: true }); assert.deepEqual([...o.slice(0, 3)], [128, 128, 128]); assert.deepEqual([...o.slice(4, 8)], WHITE); assert.deepEqual([...o.slice(8, 12)], GREY); });
+await t('cyan plate: pure cyan-ish pixel is dark, white is white', () => { const o = proofRgba(lcms, px([0, 174, 239, 255], WHITE), prof, { plate: 'c' }); assert.ok(o[0] < 90 && o[0] === o[1] && o[1] === o[2], [...o.slice(0, 3)]); assert.equal(o[4], 255); });
+await t('each plate shows its own ink: red has magenta and yellow but almost no cyan', () => { const r = [255, 0, 0, 255], v = k => proofRgba(lcms, px(r), prof, { plate: k })[0]; assert.ok(v('c') > 200, 'cyan plate ' + v('c')); assert.ok(v('m') < 100, 'magenta plate ' + v('m')); assert.ok(v('y') < 100, 'yellow plate ' + v('y')); });
+await t('black plate of pure white is white; of black is dark', () => { const o = proofRgba(lcms, px(WHITE, BLACK), prof, { plate: 'k' }); assert.equal(o[0], 255); assert.ok(o[4] < 60, o[4]); });
+await t('CMY plates drop the black ink, so black text turns lighter than the full proof', () => { const full = proofRgba(lcms, px([20, 20, 20, 255]), prof)[0], cmy = proofRgba(lcms, px([20, 20, 20, 255]), prof, { plate: 'cmy' })[0]; assert.ok(cmy > full, `${cmy} > ${full}`); });
+await t('garbage profile is refused with a readable message', () => assert.throws(() => proofRgba(lcms, px(WHITE), new Uint8Array([1, 2, 3, 4])), /not a valid ICC/));
+await t('works across the internal chunk size (600000 pixels) without drifting', () => { const big = new Uint8ClampedArray(600000 * 4); for (let i = 0; i < 600000; i++) big.set(WHITE, i * 4); big.set(BLACK, 599999 * 4); const o = proofRgba(lcms, big, prof); assert.ok(o[0] > 245 && o[599999 * 4] < 90 && o[262144 * 4] > 245); });
+console.log(n + ' tests passed');

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { applyCurve, cleanCurve, readPen, looksFlat, withMin, CURVE_PRESETS } from '../src/editor/pressure.ts';
+const t = (n, f) => { try { f(); console.log('ok   ' + n); } catch (e) { console.log('FAIL ' + n + '\n' + e.message); process.exitCode = 1; } };
+t('straight curve returns the input; 0 stays 0 and 1 stays 1', () => { assert.equal(applyCurve(0), 0); assert.equal(applyCurve(1), 1); assert.ok(Math.abs(applyCurve(0.4) - 0.4) < 1e-9); });
+t('soft curve gives more than linear, firm gives less', () => { const [soft, , firm] = CURVE_PRESETS.map(p => p.curve); assert.ok(applyCurve(0.3, soft) > 0.3); assert.ok(applyCurve(0.3, firm) < 0.3); });
+t('floor lifts light touches but pressure 0 (hover) stays 0', () => { const c = { gamma: 100, floor: 20 }; assert.equal(applyCurve(0, c), 0); assert.ok(Math.abs(applyCurve(0.0001, c) - 0.2) < 0.01); assert.equal(applyCurve(1, c), 1); });
+t('curve is monotonic for every preset', () => { for (const p of CURVE_PRESETS) { let last = 0; for (let i = 1; i <= 100; i++) { const v = applyCurve(i / 100, p.curve); assert.ok(v >= last); last = v; } } });
+t('cleanCurve clamps bad values', () => { assert.deepEqual(cleanCurve({ gamma: 9999, floor: -5 }), { gamma: 300, floor: 0 }); assert.deepEqual(cleanCurve({ gamma: NaN }), { gamma: 100, floor: 0 }); assert.deepEqual(cleanCurve(undefined), { gamma: 100, floor: 0 }); });
+t('applyCurve ignores NaN and out-of-range input', () => { assert.equal(applyCurve(NaN), 0); assert.equal(applyCurve(7), 1); assert.equal(applyCurve(-1), 0); });
+t('a mouse always gives pressure 1 and no tilt', () => { const s = readPen({ pointerType: 'mouse', pressure: 0.5, tiltX: 30 }); assert.equal(s.value, 1); assert.equal(s.tiltX, 0); assert.equal(s.pressureCapable, false); });
+t('a pen gives curved pressure and tilt', () => { const s = readPen({ pointerType: 'pen', pressure: 0.25, tiltX: 20, tiltY: -10, twist: 90 }, { gamma: 100, floor: 0 }); assert.equal(s.value, 0.25); assert.equal(s.tiltX, 20); assert.equal(s.tiltY, -10); assert.equal(s.twist, 90); assert.equal(s.pressureCapable, true); });
+t('a pen that reports 0 while drawing still inks (full pressure)', () => { assert.equal(readPen({ pointerType: 'pen', pressure: 0 }).value, 1); });
+t('eraser end and barrel buttons come from the buttons bit mask', () => { const s = readPen({ pointerType: 'pen', pressure: 0.5, buttons: 32 | 2 }); assert.equal(s.eraserEnd, true); assert.equal(s.barrel, true); assert.equal(readPen({ pointerType: 'mouse', buttons: 32 }).eraserEnd, false); assert.equal(readPen({ pointerType: 'pen', pressure: 0.5, buttons: 1 }).eraserEnd, false); });
+t('looksFlat spots a pen stuck at 0.5 but not a varying one', () => { assert.equal(looksFlat(Array(30).fill(0.5)), true); assert.equal(looksFlat(Array.from({ length: 30 }, (_, i) => 0.1 + i * 0.02)), false); assert.equal(looksFlat([0.5, 0.5]), false); });
+t('withMin maps 0..1 to min..1', () => { assert.equal(withMin(0, 0.1), 0.1); assert.equal(withMin(1, 0.1), 1); assert.ok(Math.abs(withMin(0.5, 0.1) - 0.55) < 1e-9); });

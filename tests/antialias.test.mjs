@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import * as A from '../src/editor/antiAlias.ts';
+let n = 0; const t = (name, f) => { f(); n++; console.log('ok -', name); };
+const px = a => new Uint8ClampedArray([10, 20, 30, a]);
+t('smooth leaves every pixel unchanged', () => { const d = px(77); A.applyAntiAlias(d, 'smooth'); assert.deepEqual([...d], [10, 20, 30, 77]); });
+t('none gives only fully opaque or fully transparent edges', () => { for (let a = 0; a < 256; a++) assert.ok([0, 255].includes(A.aaAlpha(a, 'none'))); assert.equal(A.aaAlpha(127, 'none'), 0); assert.equal(A.aaAlpha(128, 'none'), 255); });
+t('colour channels are never touched', () => { const d = px(100); A.applyAntiAlias(d, 'none'); assert.deepEqual([...d.slice(0, 3)], [10, 20, 30]); });
+t('every style keeps 0 and 255 fixed', () => { for (const m of A.AA_MODES) { assert.equal(A.aaAlpha(0, m.id), 0, m.id); assert.equal(A.aaAlpha(255, m.id), 255, m.id); } });
+t('sharp is steeper than crisp, which is steeper than smooth', () => { const edge = 100; const s = A.aaAlpha(edge, 'sharp'), c = A.aaAlpha(edge, 'crisp'); assert.ok(s < c && c < edge, [s, c]); const up = 180; assert.ok(A.aaAlpha(up, 'sharp') > A.aaAlpha(up, 'crisp') && A.aaAlpha(up, 'crisp') > up); });
+t('strong makes edges heavier, never lighter', () => { for (let a = 1; a < 255; a++) assert.ok(A.aaAlpha(a, 'strong') >= a, a); });
+t('all styles are monotonic (a lighter pixel never becomes darker than a heavier one)', () => { for (const m of A.AA_MODES) { let prev = -1; for (let a = 0; a < 256; a++) { const v = A.aaAlpha(a, m.id); assert.ok(v >= prev, m.id + a); prev = v; } } });
+t('cleanAA falls back to smooth', () => { assert.equal(A.cleanAA('weird'), 'smooth'); assert.equal(A.cleanAA(undefined), 'smooth'); assert.equal(A.cleanAA('crisp'), 'crisp'); });
+console.log(n + ' tests passed');

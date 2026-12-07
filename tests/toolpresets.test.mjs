@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import * as T from '../src/editor/toolPresets.ts';
+let n = 0; const t = (name, f) => { f(); n++; console.log('ok -', name); };
+t('colours are never stored in a preset', () => { const p = T.makePreset('Soft', 'brush', { size: 30, hardness: 0.2, fg: '#ff0000', bg: '#00ff00' }); assert.deepEqual(p.opt, { size: 30, hardness: 0.2 }); });
+t('an empty name or non-array input gives nothing', () => { assert.equal(T.makePreset('   ', 'brush', {}), null); assert.deepEqual(T.cleanPresets('x'), []); });
+t('objects, arrays, NaN and long strings inside options are dropped', () => { const p = T.makePreset('X', 'brush', { a: { b: 1 }, b: [1], c: NaN, d: 'x'.repeat(500), e: 5, f: true, g: 'ok' }); assert.deepEqual(p.opt, { e: 5, f: true, g: 'ok' }); });
+t('duplicate names (any case) keep the first when loading, and replace when adding', () => { assert.equal(T.cleanPresets([{ name: 'A', tool: 't', opt: {} }, { name: 'a', tool: 't', opt: {} }]).length, 1); const l = T.addPreset([T.makePreset('A', 'brush', { size: 1 })], T.makePreset('a', 'brush', { size: 2 })); assert.equal(l.length, 1); assert.equal(l[0].opt.size, 2); });
+t('applicable only returns settings that exist now with the same kind of value', () => { const p = T.makePreset('P', 'brush', { size: 20, gone: 1, mode: 'multiply', flow: 'high' }); assert.deepEqual(T.applicable(p, { size: 5, mode: 'normal', flow: 0.5 }), { size: 20, mode: 'multiply' }); });
+t('a hostile preset cannot add fg or prototype keys', () => { const p = T.cleanPresets(JSON.parse('[{"name":"H","tool":"brush","opt":{"fg":"#000","__proto__":{"x":1},"size":3}}]'))[0]; assert.deepEqual(Object.keys(p.opt), ['size']); assert.equal(({}).x, undefined); });
+t('no more than 200 presets are kept', () => { const big = Array.from({ length: 500 }, (_, i) => ({ name: 'p' + i, tool: 't', opt: {} })); assert.equal(T.cleanPresets(big).length, 200); });
+console.log(n + ' tests passed');
