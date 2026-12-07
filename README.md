@@ -28,7 +28,7 @@ npm run electron:dev        # Windows: double-click START-WINDOWS.bat
 | **Editor (layers)** | classic layers, masks, brushes, AI object selection, background removal, AI remove/replace, compositing (see below) |
 | **Open any old image** | Generation settings are embedded in every PNG |
 
-## Poster & Thumbnail designer (new)
+## Poster & Thumbnail designer
 
 Header tab -> **Thumbnail Creator**. Text-to-Image and Image-to-Image on the Create page are unchanged.
 
@@ -73,20 +73,20 @@ Open the **AI Editor** tab at the top, or press *Open in Editor* on any gallery 
 - *Expand picture*: choose a side (or all sides) and how many pixels to add; the new border is drawn to match.
 - Both need an Image → Image model (FLUX.2 [klein], Z-Image, SDXL, …). Results can be kept working on or opened in the AI Editor.
 
-### Hindi, Urdu and English text (v25)
+### Hindi, Urdu and English text
 Image models cannot be relied on to spell Hindi or Urdu. In the Thumbnail Creator the app draws every non-Latin text layer itself (any model), with bundled Devanagari and Nastaliq/Naskh fonts; Hindi and Urdu templates are included. On the Create page, make the picture first, then use "Add text (poster / thumbnail)". OCR check reads English, Arabic, Urdu and Hindi offline.
 
-### Accessibility (v25)
+### Accessibility
 Audited with axe-core on every page (0 violations), palette contrast >= 4.5:1, dialogs trap focus, visible keyboard focus. Not tested with real screen readers. Run `python3 tests/a11y/axe-audit.py` (see `tests/browser/README.md`).
 
-### Retouching and selection (v22)
+### Retouching and selection
 Healing, Spot healing, Patch, Clone Source and Select and Mask use algorithms adapted from open-source work (MIT OR Apache-2.0). Notices: Help > About and NOTICES.md.
 
-### Themes and the wider tool set (v21)
+### Themes and the wider tool set
 - **View ▸ Theme**: Studio Navy (default), Dark Grey, Medium Grey, Light Grey.
 - New tools: Blur, Sharpen, Rectangle / Ellipse / Triangle / Polygon / Line / Custom shape, Freeform pen, Curvature pen, Vertical type and Vertical type mask, Art history brush, Mixer brush, Content-aware move, Frame, Slice and Slice select (File ▸ Export Slices… saves a ZIP of PNGs). Artboard is not built. Details and limits: `docs/FEATURE_STATUS.md`.
 
-### Pen tool and Paths (new)
+### Pen tool and Paths
 
 classic vector paths with cubic Bezier points, in `src/editor/paths.ts` (maths) and `src/editor/pen.ts` (tools). Paths are part of undo/redo and are saved inside `.lasproj` projects.
 
