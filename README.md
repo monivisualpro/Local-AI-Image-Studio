@@ -45,5 +45,3 @@ A GPU with 8 GB or more of VRAM is recommended for the larger models; smaller mo
 - Third-party components, fonts, profiles and models: [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and [`NOTICES.md`](NOTICES.md).
 - AI models are **not** included in this repository. Each model keeps its own licence (some restrict certain uses); the Models page shows it before you download. You are responsible for following it.
 
-## Status and limits
-Menu coverage: 534 working commands, 132 marked "not planned" with a reason. Not tested on real hardware yet: graphics tablets, packaged installers, macOS and Linux builds. Details in the User Guide.
